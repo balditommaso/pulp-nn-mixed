@@ -717,13 +717,16 @@ static void __attribute__((noinline)) pulp_nn_im2col_${src_t}_to_${dst_t}(${pt} 
     pInput++;
     lfover--;
 % else:
-    for (unsigned int e = 0; e < ${in_els_per_byte}; e++)
+    // unrolled here, with literal offsets: bitext's size and offset are immediates of p.extract, and a loop's
+    // e * size is only constant if GCC unrolls it (-O2 does not for 4 elements: the 2-bit helpers did not compile)
+% for e in range(in_els_per_byte):
+    if (lfover > 0)
     {
-      if (lfover <= 0) break;
-      *((${pt}*)pOutput) = (${pt}) ${bex}((${"unsigned " if not signed else ""}int) *pInput, ${in_prec}, ${in_prec} * e);
+      *((${pt}*)pOutput) = (${pt}) ${bex}((${"unsigned " if not signed else ""}int) *pInput, ${in_prec}, ${in_prec * e});
       pOutput++;
       lfover--;
     }
+% endfor
     pInput++;
 % endif
   }

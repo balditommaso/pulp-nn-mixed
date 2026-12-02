@@ -1444,10 +1444,29 @@ static void __attribute__((noinline)) pulp_nn_im2col_u2_to_u8(uint8_t * pInput, 
 
   while (lfover)
   {
-    for (unsigned int e = 0; e < 4; e++)
+    // unrolled here, with literal offsets: bitext's size and offset are immediates of p.extract, and a loop's
+    // e * size is only constant if GCC unrolls it (-O2 does not for 4 elements: the 2-bit helpers did not compile)
+    if (lfover > 0)
     {
-      if (lfover <= 0) break;
-      *((uint8_t*)pOutput) = (uint8_t) bitextu((unsigned int) *pInput, 2, 2 * e);
+      *((uint8_t*)pOutput) = (uint8_t) bitextu((unsigned int) *pInput, 2, 0);
+      pOutput++;
+      lfover--;
+    }
+    if (lfover > 0)
+    {
+      *((uint8_t*)pOutput) = (uint8_t) bitextu((unsigned int) *pInput, 2, 2);
+      pOutput++;
+      lfover--;
+    }
+    if (lfover > 0)
+    {
+      *((uint8_t*)pOutput) = (uint8_t) bitextu((unsigned int) *pInput, 2, 4);
+      pOutput++;
+      lfover--;
+    }
+    if (lfover > 0)
+    {
+      *((uint8_t*)pOutput) = (uint8_t) bitextu((unsigned int) *pInput, 2, 6);
       pOutput++;
       lfover--;
     }
@@ -1467,10 +1486,29 @@ static void __attribute__((noinline)) pulp_nn_im2col_i2_to_i8(int8_t * pInput, i
 
   while (lfover)
   {
-    for (unsigned int e = 0; e < 4; e++)
+    // unrolled here, with literal offsets: bitext's size and offset are immediates of p.extract, and a loop's
+    // e * size is only constant if GCC unrolls it (-O2 does not for 4 elements: the 2-bit helpers did not compile)
+    if (lfover > 0)
     {
-      if (lfover <= 0) break;
-      *((int8_t*)pOutput) = (int8_t) bitext((int) *pInput, 2, 2 * e);
+      *((int8_t*)pOutput) = (int8_t) bitext((int) *pInput, 2, 0);
+      pOutput++;
+      lfover--;
+    }
+    if (lfover > 0)
+    {
+      *((int8_t*)pOutput) = (int8_t) bitext((int) *pInput, 2, 2);
+      pOutput++;
+      lfover--;
+    }
+    if (lfover > 0)
+    {
+      *((int8_t*)pOutput) = (int8_t) bitext((int) *pInput, 2, 4);
+      pOutput++;
+      lfover--;
+    }
+    if (lfover > 0)
+    {
+      *((int8_t*)pOutput) = (int8_t) bitext((int) *pInput, 2, 6);
       pOutput++;
       lfover--;
     }
@@ -1490,10 +1528,17 @@ static void __attribute__((noinline)) pulp_nn_im2col_u4_to_u8(uint8_t * pInput, 
 
   while (lfover)
   {
-    for (unsigned int e = 0; e < 2; e++)
+    // unrolled here, with literal offsets: bitext's size and offset are immediates of p.extract, and a loop's
+    // e * size is only constant if GCC unrolls it (-O2 does not for 4 elements: the 2-bit helpers did not compile)
+    if (lfover > 0)
     {
-      if (lfover <= 0) break;
-      *((uint8_t*)pOutput) = (uint8_t) bitextu((unsigned int) *pInput, 4, 4 * e);
+      *((uint8_t*)pOutput) = (uint8_t) bitextu((unsigned int) *pInput, 4, 0);
+      pOutput++;
+      lfover--;
+    }
+    if (lfover > 0)
+    {
+      *((uint8_t*)pOutput) = (uint8_t) bitextu((unsigned int) *pInput, 4, 4);
       pOutput++;
       lfover--;
     }
@@ -1513,10 +1558,17 @@ static void __attribute__((noinline)) pulp_nn_im2col_i4_to_i8(int8_t * pInput, i
 
   while (lfover)
   {
-    for (unsigned int e = 0; e < 2; e++)
+    // unrolled here, with literal offsets: bitext's size and offset are immediates of p.extract, and a loop's
+    // e * size is only constant if GCC unrolls it (-O2 does not for 4 elements: the 2-bit helpers did not compile)
+    if (lfover > 0)
     {
-      if (lfover <= 0) break;
-      *((int8_t*)pOutput) = (int8_t) bitext((int) *pInput, 4, 4 * e);
+      *((int8_t*)pOutput) = (int8_t) bitext((int) *pInput, 4, 0);
+      pOutput++;
+      lfover--;
+    }
+    if (lfover > 0)
+    {
+      *((int8_t*)pOutput) = (int8_t) bitext((int) *pInput, 4, 4);
       pOutput++;
       lfover--;
     }
