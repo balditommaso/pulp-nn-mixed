@@ -71,7 +71,7 @@ void pulp_nn_linear_lut_u4_u4_i4(
           pB+=4;
           pB2+=4;
         }
-        uint16_t col_cnt = dim_vec & 0x7;
+        uint16_t col_cnt = (dim_vec & 0x7) >> 1;    // passes of 2 values
         while (col_cnt)
         {
           uint8_t inA = (uint8_t) bitextu((uint32_t) *pA, 4, 0);

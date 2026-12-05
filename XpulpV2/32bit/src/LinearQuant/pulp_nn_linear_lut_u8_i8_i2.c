@@ -33,7 +33,7 @@ void pulp_nn_linear_lut_u8_i8_i2(
     v4s vecB2[4];
 
     int8_t *pOutBuffer = (int8_t *) pOut + start;
-    int lft_neurons = chunk & 0x01;
+    int lft_neurons = (stop - start) & 0x01;    // this core's count: the last core can own fewer than chunk
     int stop_even = stop - lft_neurons;
 
     int i;
@@ -78,7 +78,7 @@ void pulp_nn_linear_lut_u8_i8_i2(
           pB+=4;
           pB2+=4;
         }
-        uint16_t col_cnt = dim_vec & 0xf;
+        uint16_t col_cnt = (dim_vec & 0xf) >> 2;    // passes of 4 values
         while (col_cnt)
         {
           uint8_t inA = *pA;
@@ -164,7 +164,7 @@ void pulp_nn_linear_lut_u8_i8_i2(
             pA+=4;
             pB+=4;
         }
-        uint16_t col_cnt = dim_vec & 0xf;
+        uint16_t col_cnt = (dim_vec & 0xf) >> 2;    // passes of 4 values
         while (col_cnt)
         {
           uint8_t inA = *pA;

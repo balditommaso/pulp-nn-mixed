@@ -97,7 +97,7 @@ void pulp_nn_linear_i8_i2_i4(
           pB3+=4;
           pB4+=4;
         }
-        uint16_t col_cnt = dim_vec & 0x7;
+        uint16_t col_cnt = (dim_vec & 0x7) >> 1;    // passes of 2 values
         while (col_cnt)
         {
           int8_t inA = *pA;

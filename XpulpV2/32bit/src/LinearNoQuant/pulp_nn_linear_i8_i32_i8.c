@@ -27,7 +27,7 @@ void pulp_nn_linear_i8_i32_i8(
 
     int32_t *pOutBuffer = (int32_t *) pOut + start;
 
-    int lft_neurons = chunk & 0x01;
+    int lft_neurons = (stop - start) & 0x01;    // this core's count: the last core can own fewer than chunk
     int stop_even = stop - lft_neurons;
     int i;
 

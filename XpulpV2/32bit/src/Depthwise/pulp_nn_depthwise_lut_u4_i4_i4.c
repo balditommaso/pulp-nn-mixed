@@ -54,7 +54,9 @@ void pulp_nn_depthwise_lut_u4_i4_i4(
   uint16_t dim_incr_pad_left = (dim_kernel_x_size_padded << 2) - dim_kernel_x + padding_x_left;
   uint16_t dim_incr_pad_right = (dim_kernel_x_size_padded << 2) - dim_kernel_x + 1;
   uint16_t kernel_size = dim_kernel_x * dim_kernel_y;
-  uint16_t im2col_size = ((dim_kernel_x * (dim_in_y + padding_y_top + padding_y_bottom)) + dim_kernel_x);
+  // the tail holds the last row's 4-byte stores, dim_incr_pad_left bytes past it (DORY: depthwise_im2col_bytes)
+  uint16_t im2col_size = ((dim_kernel_x * (dim_in_y + padding_y_top + padding_y_bottom))
+                          + (dim_kernel_x > dim_incr_pad_left ? dim_kernel_x : dim_incr_pad_left));
   uint16_t in_image_size = dim_in_x * dim_in_y;
 
   uint8_t * pIm2ColBase = pIm2ColBuffer + (core_id * im2col_size << 1);
@@ -187,7 +189,7 @@ void pulp_nn_depthwise_lut_u4_i4_i4(
           pIm2Col = (pIm2ColBase + ((l * stride_y) * dim_kernel_x));
           pIm2Col2 = pIm2Col + im2col_size;
           int j=0;
-          do
+          while(j<colCnt)
           {
             v4s w = *(v4s *) pWt;
             v4u x = *(v4u *) pIm2Col;
@@ -200,7 +202,7 @@ void pulp_nn_depthwise_lut_u4_i4_i4(
             pWt2 += 4;
             pIm2Col2 += 4;
             j++;
-          }while(j<colCnt);
+          }
           for(int j=0; j<leftCnt; j++)
           {
             int8_t w = *(int8_t *) pWt++;
@@ -322,7 +324,7 @@ void pulp_nn_depthwise_lut_u4_i4_i4(
         pIm2Col = (pIm2ColBase + ((l * stride_y) * dim_kernel_x));
         pIm2Col2 = pIm2Col + im2col_size;
         int j=0;
-        do
+        while(j<colCnt)
         {
           v4s w = *(v4s *) pWt;
           v4u x = *(v4u *) pIm2Col;
@@ -335,7 +337,7 @@ void pulp_nn_depthwise_lut_u4_i4_i4(
           pWt2 += 4;
           pIm2Col2 += 4;
           j++;
-        }while(j<colCnt);
+        }
         for(int j=0; j<leftCnt; j++)
         {
           int8_t w = *(int8_t *) pWt++;
@@ -466,7 +468,7 @@ void pulp_nn_depthwise_lut_u4_i4_i4(
         pIm2Col = (pIm2ColBase + ((l * stride_y) * dim_kernel_x));
         pIm2Col2 = pIm2Col + im2col_size;
         int j=0;
-        do
+        while(j<colCnt)
         {
           v4s w = *(v4s *) pWt;
           v4u x = *(v4u *) pIm2Col;
@@ -479,7 +481,7 @@ void pulp_nn_depthwise_lut_u4_i4_i4(
           pWt2 += 4;
           pIm2Col2 += 4;
           j++;
-        }while(j < colCnt);
+        }
         for(int j=0; j < leftCnt; j++)
         {
           int8_t w = *(int8_t *) pWt++;

@@ -87,8 +87,8 @@ void pulp_nn_linear_i2_u2_i4(
           pB4+=4;
           pulp_nn_i4_to_i8(pB,vecB + 2);
           pulp_nn_i4_to_i8(pB2,vecB2 + 2);
-          pulp_nn_i4_to_i8(pB,vecB3 + 2);
-          pulp_nn_i4_to_i8(pB2,vecB4 + 2);
+          pulp_nn_i4_to_i8(pB3,vecB3 + 2);
+          pulp_nn_i4_to_i8(pB4,vecB4 + 2);
           sum = SumDotps4(vecA[0], vecB[0], sum);
           sum = SumDotps4(vecA[1], vecB[1], sum);
           sum = SumDotps4(vecA[2], vecB[2], sum);
@@ -111,7 +111,7 @@ void pulp_nn_linear_i2_u2_i4(
           pB3+=4;
           pB4+=4;
         }
-        uint16_t col_cnt = dim_vec & 0xf;
+        uint16_t col_cnt = (dim_vec & 0xf) >> 2;    // passes of 4 values
         while (col_cnt)
         {
           int8_t inA = (int8_t) bitext((int32_t) *pA, 2, 0);

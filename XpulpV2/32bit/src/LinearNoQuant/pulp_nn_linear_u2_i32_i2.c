@@ -27,7 +27,7 @@ void pulp_nn_linear_u2_i32_i2(
 
     int32_t *pOutBuffer = (int32_t *) pOut + start;
 
-    int lft_neurons = chunk & 0x01;
+    int lft_neurons = (stop - start) & 0x01;    // this core's count: the last core can own fewer than chunk
     int stop_even = stop - lft_neurons;
     int i;
 
@@ -63,7 +63,7 @@ void pulp_nn_linear_u2_i32_i2(
             pB2+=4;
         }
 
-        uint16_t col_cnt = dim_vec & 0xf;
+        uint16_t col_cnt = (dim_vec & 0xf) >> 2;    // passes of 4 values
         while (col_cnt)
         {
             uint8_t inA = (uint8_t) bitextu((uint32_t) *pA, 2, 0);
@@ -119,7 +119,7 @@ void pulp_nn_linear_u2_i32_i2(
             pA+=4;
             pB+=4;
         }
-        uint16_t col_cnt = dim_vec & 0xf;
+        uint16_t col_cnt = (dim_vec & 0xf) >> 2;    // passes of 4 values
 
         while (col_cnt)
         {

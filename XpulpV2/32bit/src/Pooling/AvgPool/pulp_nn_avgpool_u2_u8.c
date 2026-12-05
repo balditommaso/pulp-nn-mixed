@@ -79,11 +79,12 @@ void __attribute__ ((noinline))  pulp_nn_avgpool_u2_u8(
             const int8_t *pTmp, *pTmpInner;
             int8_t *pDst;
 
-            k_y_start = maxs32(0, i_y * stride_y - padding_b);
+            // the window starts padding_t (padding_l) before the output: DORY pads a row tile only on its own sides
+            k_y_start = maxs32(0, i_y * stride_y - padding_t);
             k_y_end = mins32(i_y * stride_y - padding_t + dim_kernel_y, dim_im_in_y);
 
             k_x_start = maxs32(0, i_x * stride_x - padding_l);
-            k_x_end = mins32(i_x * stride_x - padding_r + dim_kernel_x, dim_im_in_x);
+            k_x_end = mins32(i_x * stride_x - padding_l + dim_kernel_x, dim_im_in_x);
 
             pTmp = pIn;
             pDst = &pOut[ch_im_out_r * (i_x + i_y * dim_im_out_x)];

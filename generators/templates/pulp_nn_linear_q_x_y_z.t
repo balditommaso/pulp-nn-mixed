@@ -124,7 +124,7 @@ void ${config.fn_name}(
 ## handle output buffer
 %if config.kernel.out_data_t == 8:
     ${pt_out} *pOutBuffer = (${pt_out} *) pOut + start;
-    int lft_neurons = chunk & 0x01;
+    int lft_neurons = (stop - start) & 0x01;    // this core's count: the last core can own fewer than chunk
     int stop_even = stop - lft_neurons;
 %elif config.kernel.out_data_t == 4:
     ${pt_out} *pOutBuffer = (${pt_out} *) pOut + (start >> 1);
@@ -320,8 +320,8 @@ void ${config.fn_name}(
           ${config.unpack_wt_fn}(pB,vecB + 2);
           ${config.unpack_wt_fn}(pB2,vecB2 + 2);
 %if config.kernel.out_data_t == 2:
-          ${config.unpack_wt_fn}(pB,vecB3 + 2);
-          ${config.unpack_wt_fn}(pB2,vecB4 + 2);
+          ${config.unpack_wt_fn}(pB3,vecB3 + 2);
+          ${config.unpack_wt_fn}(pB4,vecB4 + 2);
 %endif
 %elif config.kernel.wt_data_t == 2:
           ${config.unpack_wt_fn}(pB,vecB);
@@ -361,9 +361,9 @@ void ${config.fn_name}(
 ### END inner loop
 ## process the remaining inputs
 %if config.less_precision == 2:
-        uint16_t col_cnt = dim_vec & 0xf;
+        uint16_t col_cnt = (dim_vec & 0xf) >> 2;    // passes of 4 values
 %elif config.less_precision == 4:
-        uint16_t col_cnt = dim_vec & 0x7;
+        uint16_t col_cnt = (dim_vec & 0x7) >> 1;    // passes of 2 values
 %elif config.less_precision == 8:
         uint16_t col_cnt = dim_vec & 0x3;
 %endif
@@ -742,9 +742,9 @@ void ${config.fn_name}(
             pB+=4;
         }
 %if config.less_precision == 2:
-        uint16_t col_cnt = dim_vec & 0xf;
+        uint16_t col_cnt = (dim_vec & 0xf) >> 2;    // passes of 4 values
 %elif config.less_precision == 4:
-        uint16_t col_cnt = dim_vec & 0x7;
+        uint16_t col_cnt = (dim_vec & 0x7) >> 1;    // passes of 2 values
 %elif config.less_precision == 8:
         uint16_t col_cnt = dim_vec & 0x3;
 %endif

@@ -86,7 +86,7 @@ void pulp_nn_linear_u2_i4_i8(
           pB+=4;
           pB2+=4;
         }
-        uint16_t col_cnt = dim_vec & 0xf;
+        uint16_t col_cnt = (dim_vec & 0xf) >> 2;    // passes of 4 values
         while (col_cnt)
         {
           uint8_t inA = (uint8_t) bitextu((uint32_t) *pA, 2, 0);
